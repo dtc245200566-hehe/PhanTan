@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> Submitted : Submission.Api tạo bản ghi bài nộp
+
+    Submitted --> Grading : Grading.Worker nhận grading.requested
+    Grading --> Graded : Chấm hoàn tất và lưu Score, Feedback, GradedAt
+    Grading --> Failed : Lỗi hệ thống / thiếu dữ liệu sau retry
+
+    Failed --> Grading : Thử chấm lại (retry thủ công hoặc DLQ)
+
+    Graded --> [*]
+    Failed --> [*]

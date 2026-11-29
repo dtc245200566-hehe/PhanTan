@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor Student as Sinh viên (Student.Web)
+    participant Api as Submission.Api
+    participant Db as PostgreSQL
+
+    Note over Student,Db: Luồng 1 — Tra cứu danh sách bài tập
+    Student->>Api: GET /assignments
+    Api->>Db: SELECT Id, Title, Description, RequiredKeywords FROM Assignments
+    Db-->>Api: Danh sách bài tập
+    Api-->>Student: 200 OK (JSON danh sách bài tập)
+
+    Note over Student,Db: Luồng 2 — Tra cứu kết quả chi tiết của một bài nộp
+    Student->>Api: GET /submissions/{id}
+    Api->>Db: SELECT * FROM Submissions WHERE Id = {id}
+    Db-->>Api: Bản ghi bài nộp (Status, Score, Feedback, GradedAt)
+    Api-->>Student: 200 OK (Chi tiết bài nộp và kết quả chấm)
+
+    Note over Student,Db: Luồng 3 — Tra cứu danh sách bài nộp của sinh viên
+    Student->>Api: GET /students/{studentId}/submissions
+    Api->>Db: SELECT * FROM Submissions WHERE StudentId = {studentId} ORDER BY SubmittedAt DESC
+    Db-->>Api: Danh sách bài nộp của sinh viên
+    Api-->>Student: 200 OK (Lịch sử bài nộp và điểm số)

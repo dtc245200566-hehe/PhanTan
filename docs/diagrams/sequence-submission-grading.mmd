@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Student as Sinh viên (Student.Web)
+    participant Api as Submission.Api
+    participant Db as PostgreSQL
+    participant Mq as RabbitMQ
+    participant Worker as Grading.Worker
+    participant Notif as Notification.Service (SignalR)
+
+    Student->>Api: POST /assignments/{id}/submissions (studentId, content)
+    Api->>Db: Kiểm tra Student & Assignment tồn tại
+    Api->>Db: INSERT Submissions (Status = "Submitted", SubmittedAt = now)
+    Db-->>Api: Lưu thành công (SubmissionId)
+    Api->>Mq: Publish "grading.requested" (SubmissionId, AssignmentId, StudentId, Content)
+    Api-->>Student: 201 Created { submissionId, status: "Submitted" }
+
+    Student->>Notif: Kết nối SignalR Hub & đăng ký nhận tin (submissionId / studentId)
+
+    Mq->>Worker: Consume "grading.requested"
+    Worker->>Db: UPDATE Submissions SET Status = "Grading"
+    Worker->>Db: SELECT RequiredKeywords FROM Assignments WHERE Id = AssignmentId
+    Worker->>Worker: Chấm từ khóa (OrdinalIgnoreCase, mỗi từ khóa tối đa 1 lần)
+    Worker->>Db: UPDATE Submissions SET Score, Feedback, Status = "Graded", GradedAt = now
+    Worker->>Mq: Publish "grading.completed" (SubmissionId, StudentId, Score, Status, GradedAt)
+
+    Mq->>Notif: Consume "grading.completed"
+    Notif-->>Student: SignalR Push "GradingCompleted" (SubmissionId, Score, Status)

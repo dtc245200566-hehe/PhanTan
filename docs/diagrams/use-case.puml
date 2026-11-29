@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Sinh viên" as Student
+actor "Grading Worker\n(Hệ thống nền)" as Worker <<system>>
+
+rectangle "Hệ thống nộp bài và chấm bài tự động (AutoGradingSystem)" {
+  usecase "UC1: Tra cứu danh sách bài tập" as UC1
+  usecase "UC2: Nộp bài làm cho bài tập" as UC2
+  usecase "UC3: Nhận thông báo kết quả realtime" as UC3
+  usecase "UC4: Tra cứu chi tiết bài nộp / kết quả" as UC4
+  usecase "UC5: Tra cứu lịch sử bài nộp của sinh viên" as UC5
+  usecase "UC6: Chấm bài tự động theo từ khóa" as UC6
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4
+Student --> UC5
+
+UC2 ..> UC6 : <<triggers async>>
+Worker --> UC6
+UC6 ..> UC3 : <<notifies via RabbitMQ/SignalR>>
+@enduml

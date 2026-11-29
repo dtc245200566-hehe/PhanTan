@@ -1,0 +1,18 @@
+flowchart LR
+    Browser["Trình duyệt (Sinh viên)"]
+    Web["Student.Web\n(HTML · CSS · JavaScript)"]
+    Api["Submission.Api\n(ASP.NET Core Minimal API)"]
+    Mq["RabbitMQ\n(Message Broker)"]
+    Worker["Grading.Worker\n(.NET BackgroundService)"]
+    Notif["Notification.Service\n(RabbitMQ Consumer · SignalR Hub)"]
+    Db[("PostgreSQL\n(Students · Assignments · Submissions)")]
+
+    Browser -->|"HTTP (tải giao diện)"| Web
+    Browser -->|"REST API (HTTP/JSON)"| Api
+    Api -->|"Đọc/Ghi (EF Core)"| Db
+    Api -->|"Publish: grading.requested"| Mq
+    Mq -->|"Consume: grading.requested"| Worker
+    Worker -->|"Đọc đề & Lưu kết quả"| Db
+    Worker -->|"Publish: grading.completed"| Mq
+    Mq -->|"Consume: grading.completed"| Notif
+    Notif -.->|"Realtime Push (SignalR)"| Browser

@@ -1,0 +1,28 @@
+erDiagram
+    STUDENTS {
+        uuid Id PK
+        varchar Name
+        varchar StudentCode UK
+    }
+
+    ASSIGNMENTS {
+        uuid Id PK
+        varchar Title
+        text Description
+        jsonb RequiredKeywords
+    }
+
+    SUBMISSIONS {
+        uuid Id PK
+        uuid StudentId FK
+        uuid AssignmentId FK
+        text Content
+        timestamptz SubmittedAt
+        varchar Status
+        numeric Score "Nullable trước khi chấm"
+        text Feedback "Nullable trước khi chấm"
+        timestamptz GradedAt "Nullable trước khi chấm"
+    }
+
+    STUDENTS ||--o{ SUBMISSIONS : "nộp (1-N)"
+    ASSIGNMENTS ||--o{ SUBMISSIONS : "thuộc về (1-N)"
